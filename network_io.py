@@ -12,11 +12,15 @@ class Cancelled(ValueError):
 
 
 def request_bytes(host, path, *, body=None, key=None, cancel=None, limit=1024 * 1024, deadline=None):
-    if host not in ("boards-api.greenhouse.io", "api.openai.com", "api.lever.co", "api.eu.lever.co", "api.ashbyhq.com", "freehire.me", "hacker-news.firebaseio.com") or not path.startswith("/"):
+    if host not in ("boards-api.greenhouse.io", "api.openai.com", "api.lever.co", "api.eu.lever.co", "api.ashbyhq.com", "freehire.me", "api.thejobsapi.com", "hacker-news.firebaseio.com") or not path.startswith("/"):
         raise ValueError("Unsupported provider endpoint")
     if host == "hacker-news.firebaseio.com" and not re.fullmatch(r"/v0/(?:jobstories|item/[1-9][0-9]{0,11})\.json", path):
         raise ValueError("Only public HN job-index and numeric item reads are supported")
-    if host != "api.openai.com" and (key is not None or body is not None):
+    if host == "api.thejobsapi.com":
+        endpoint = "/v1/demo/jobs" if key is None else "/v1/jobs"
+        if body is not None or path.partition("?")[0] != endpoint:
+            raise ValueError("Unsupported Jobs API request")
+    elif host != "api.openai.com" and (key is not None or body is not None):
         raise ValueError("Public job-board requests must be unauthenticated GET requests")
     if any(ord(c) < 33 or ord(c) > 126 for c in path) or path.startswith("//"):
         raise ValueError("Unsupported provider path")

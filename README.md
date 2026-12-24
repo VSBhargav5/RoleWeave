@@ -550,7 +550,7 @@ Unlinked requirements need review; they are not automatically missing skills.
 No score, ATS prediction, hiring probability, automatic extraction or tailoring.
 
 Keep private career files under ignored `private/`, outside public Git history.
-The CLI only reads your explicit input and prints JSON to your terminal;
+The `roleweave.py` CLI only reads your explicit input and prints JSON to your terminal;
 redirecting output can store private data. It makes no network/model calls and
 does not submit applications or contact anyone. Input is bounded to 1 MiB.
 
@@ -560,6 +560,27 @@ See [discovery, AI and calendar use](docs/connected-workflow.md). AI rewording,
 email/account linking and automatic submissions are outside this release.
 Calendar integration is a local file export, not synchronized account access.
 No superiority claim is made.
+
+## Optional US posting import from source
+
+The [Jobs API](https://thejobsapi.com/) provides a shared sample of 500 US jobs
+refreshed daily at midnight UTC. Try a title search without a login or key.
+
+```sh
+mkdir private
+python thejobsapi_review.py engineer private/review.json --market relocation
+python roleweave.py private/review.json
+```
+
+Confirm one search, check the title, employer and source link, then select a
+posting number or press Enter to cancel. The helper requests up to ten matches
+and saves only the original description and your chosen market in a new review
+with no facts or requirements. Keep the review private. Verify work eligibility
+and sponsorship yourself before choosing a market.
+
+To search the US catalog with your account, add `--account` to the first
+command. This uses account credits and prompts for a hidden key for one request.
+The helper sends the search parameters only, never your profile or reviews.
 
 ## Review requirements and evidence
 
